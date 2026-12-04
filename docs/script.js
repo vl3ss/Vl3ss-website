@@ -85,6 +85,7 @@ const MEMBERS = [
   },
   {
     name: 'lefisto',
+    spotlight: true,
     role: 'Rev · Pwn',
     skills: ['rev', 'pwn'],
     bio: 'Занимаюсь Rev и Pwn.',
@@ -92,6 +93,7 @@ const MEMBERS = [
     events: [],
     certs: [],
     history: [],
+    tg: '@Dreinhitser',
   },
 ];
 
@@ -188,6 +190,7 @@ const THM_ICON = `<svg class="htb-ico" viewBox="0 0 24 24" aria-hidden="true"><p
 const thmLink = (m) => m.thm ? `<a class="htb-link" href="${esc(m.thm)}" target="_blank" rel="noopener" aria-label="${esc('Профиль ' + m.name + ' на TryHackMe')}">${THM_ICON}<span>TryHackMe</span></a>` : '';
 const list = (items) => `<ul class="card-list">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
 const hasMemberLinks = (m) => Boolean(m.resume || m.htb || m.thm || m.github || m.tg);
+const spotlightSkills = (m) => m.spotlight ? `<div class="member-specialties" aria-label="Направления: ${esc(m.role)}">${m.skills.map((skill) => `<span>${esc(skill.toUpperCase())}</span>`).join('')}</div>` : '';
 
 // ---------- Цифры ----------
 function renderStats() {
@@ -210,7 +213,7 @@ function renderStats() {
 // ---------- Участники ----------
 function renderTeam() {
   $('#teamGrid').innerHTML = MEMBERS.map((m, i) => `
-    <article class="card reveal" data-member="${i}" tabindex="0" role="button" aria-label="${esc('Открыть профиль: ' + m.name)}">
+    <article class="card reveal${m.spotlight ? ' member-spotlight' : ''}" data-member="${i}" tabindex="0" role="button" aria-label="${esc('Открыть профиль: ' + m.name)}">
       <div class="card-top">
         <div class="avatar" aria-hidden="true">${esc(initials(m.name))}</div>
         <div>
@@ -219,6 +222,7 @@ function renderTeam() {
         </div>
       </div>
       ${m.bio ? `<p class="card-bio">${esc(m.bio)}</p>` : ''}
+      ${spotlightSkills(m)}
       ${m.did.length ? `<div class="card-block"><h4>Что сделал</h4>${list(m.did)}</div>` : ''}
       ${m.events.length ? `<div class="card-block"><h4>Где участвовал</h4><div class="tags">${m.events.map((e) => `<span class="tag tag-neutral">${esc(e)}</span>`).join('')}</div></div>` : ''}
       ${(m.certs && m.certs.length) ? `<div class="card-block"><h4>Сертификаты</h4>${list(m.certs)}</div>` : ''}
@@ -227,7 +231,7 @@ function renderTeam() {
         ${htbLink(m)}
         ${thmLink(m)}
         ${m.github ? `<a href="${esc(m.github)}" target="_blank" rel="noopener">GitHub</a>` : ''}
-        ${m.tg ? `<a href="${esc(tgUrl(m.tg))}" target="_blank" rel="noopener">${esc(m.tg)}</a>` : ''}
+        ${m.tg ? `<a href="${esc(tgUrl(m.tg))}" target="_blank" rel="noopener">${m.spotlight ? 'Telegram · ' : ''}${esc(m.tg)}${m.spotlight ? ' ↗' : ''}</a>` : ''}
       </div>` : ''}
     </article>`).join('');
 }
@@ -248,6 +252,7 @@ function openMember(i) {
         </div>
       </div>
       ${m.bio ? `<p class="card-bio" style="margin-top:16px">${esc(m.bio)}</p>` : ''}
+      ${spotlightSkills(m)}
     </section>
     ${m.did.length ? `<section class="card-block"><h4>Что сделал</h4>${list(m.did)}</section>` : ''}
     ${m.events.length ? `<section class="card-block"><h4>Где участвовал</h4>
