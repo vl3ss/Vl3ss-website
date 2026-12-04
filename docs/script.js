@@ -83,6 +83,16 @@ const MEMBERS = [
     thm: 'https://tryhackme.com/p/napulitanka',
     htb: 'https://profile.hackthebox.com/profile/01a07cb6-76b2-7331-be88-c03bdf53f2bb',
   },
+  {
+    name: 'lefisto',
+    role: 'Rev · Pwn',
+    skills: ['rev', 'pwn'],
+    bio: 'Занимаюсь Rev и Pwn.',
+    did: [],
+    events: [],
+    certs: [],
+    history: [],
+  },
 ];
 
 // Результаты соревнований
@@ -177,6 +187,7 @@ const htbLink = (m) => m.htb ? `<a class="htb-link" href="${esc(m.htb)}" target=
 const THM_ICON = `<svg class="htb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19 5v5.5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m8.6 10.4 2.2 2-2.2 2M12.6 15.4h3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const thmLink = (m) => m.thm ? `<a class="htb-link" href="${esc(m.thm)}" target="_blank" rel="noopener" aria-label="${esc('Профиль ' + m.name + ' на TryHackMe')}">${THM_ICON}<span>TryHackMe</span></a>` : '';
 const list = (items) => `<ul class="card-list">${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+const hasMemberLinks = (m) => Boolean(m.resume || m.htb || m.thm || m.github || m.tg);
 
 // ---------- Цифры ----------
 function renderStats() {
@@ -211,13 +222,13 @@ function renderTeam() {
       ${m.did.length ? `<div class="card-block"><h4>Что сделал</h4>${list(m.did)}</div>` : ''}
       ${m.events.length ? `<div class="card-block"><h4>Где участвовал</h4><div class="tags">${m.events.map((e) => `<span class="tag tag-neutral">${esc(e)}</span>`).join('')}</div></div>` : ''}
       ${(m.certs && m.certs.length) ? `<div class="card-block"><h4>Сертификаты</h4>${list(m.certs)}</div>` : ''}
-      <div class="card-foot">
+      ${hasMemberLinks(m) ? `<div class="card-foot">
         ${m.resume ? `<a class="resume-link" href="${esc(m.resume)}" target="_blank" rel="noopener"><span class="resume-ico" aria-hidden="true">❖</span> Резюме на GitHub</a>` : ''}
         ${htbLink(m)}
         ${thmLink(m)}
-        <a href="${esc(m.github)}" target="_blank" rel="noopener">GitHub</a>
-        <a href="${esc(tgUrl(m.tg))}" target="_blank" rel="noopener">${esc(m.tg)}</a>
-      </div>
+        ${m.github ? `<a href="${esc(m.github)}" target="_blank" rel="noopener">GitHub</a>` : ''}
+        ${m.tg ? `<a href="${esc(tgUrl(m.tg))}" target="_blank" rel="noopener">${esc(m.tg)}</a>` : ''}
+      </div>` : ''}
     </article>`).join('');
 }
 
@@ -246,13 +257,13 @@ function openMember(i) {
     ${m.history.length ? `<section class="card-block"><h4>Хронология</h4>
       <ul class="timeline">${m.history.map((h) => `<li><span class="year">${esc(h.year)}</span><span>${esc(h.text)}</span></li>`).join('')}</ul>
     </section>` : ''}
-    <section class="card-foot" style="margin-top:0">
+    ${hasMemberLinks(m) ? `<section class="card-foot" style="margin-top:0">
       ${m.resume ? `<a class="resume-link" href="${esc(m.resume)}" target="_blank" rel="noopener"><span class="resume-ico" aria-hidden="true">❖</span> Резюме на GitHub</a>` : ''}
         ${htbLink(m)}
         ${thmLink(m)}
-      <a href="${esc(m.github)}" target="_blank" rel="noopener">GitHub</a>
-      <a href="${esc(tgUrl(m.tg))}" target="_blank" rel="noopener">${esc(m.tg)}</a>
-    </section>`;
+      ${m.github ? `<a href="${esc(m.github)}" target="_blank" rel="noopener">GitHub</a>` : ''}
+      ${m.tg ? `<a href="${esc(tgUrl(m.tg))}" target="_blank" rel="noopener">${esc(m.tg)}</a>` : ''}
+    </section>` : ''}`;
   lastFocus = document.activeElement;
   dialog.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -332,7 +343,7 @@ function renderAchievements() {
 
 function renderFooter() {
   const links = [{ href: 'https://github.com/vl3ss', label: 'github.com/vl3ss' }]
-    .concat(MEMBERS.map((m) => ({ href: tgUrl(m.tg), label: m.tg })));
+    .concat(MEMBERS.filter((m) => m.tg).map((m) => ({ href: tgUrl(m.tg), label: m.tg })));
   $('#footerLinks').innerHTML = links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('');
   $('#year').textContent = new Date().getFullYear();
 }
